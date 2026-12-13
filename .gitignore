@@ -1,0 +1,10 @@
+.venv/
+venv/
+__pycache__/
+node_modules/
+frontend/dist/
+# secrets - never upload
+.streamlit/secrets.toml
+streamlit/secrets.toml
+secrets.toml
+*firebase-adminsdk*.json
