@@ -36,6 +36,10 @@ from .story import router as story_router  # noqa: E402
 
 app.include_router(story_router)
 
+from .guess import router as guess_router  # noqa: E402
+
+app.include_router(guess_router)
+
 
 # ---------- helpers ----------
 def game_ref(code: str):

@@ -27,3 +27,4 @@ td,th{padding:8px;text-align:right}
 .lieform{display:flex;gap:8px;align-items:center}
 .lieform button{width:auto;white-space:nowrap}
 textarea.grow{display:block;width:100%;font:inherit;background:#2e2a45;color:var(--tx);border:0;border-radius:12px;padding:14px;resize:none;overflow:hidden;min-height:90px}
+.pic{display:block;max-width:100%;max-height:420px;margin:12px auto;border-radius:16px}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { StoryHost, StoryPlayer, createStoryGame } from "./Story.jsx";
+import { GuessHost, GuessPlayer, createGuessGame } from "./Guess.jsx";
 
 async function api(path, body) {
   const opts = body
@@ -97,12 +98,14 @@ function Home() {
       <div className="card">
         <h2>הצטרפות למשחק</h2>
         <input inputMode="numeric" placeholder="קוד חדר" value={code} onChange={(e) => setCode(e.target.value)} />
-        <button disabled={!code.trim()} onClick={() => { const c = code.trim(); location.hash = c.length === 5 ? `#/story/${c}` : `#/join/${c}`; }}>הצטרף</button>
+        <button disabled={!code.trim()} onClick={() => { const c = code.trim(); location.hash = c.length === 6 ? `#/guess/${c}` : c.length === 5 ? `#/story/${c}` : `#/join/${c}`; }}>הצטרף</button>
       </div>
       <div className="card">
         <h2>אני המנחה</h2>
         <button className="alt" onClick={create}>🎭 שתי אמיתות ושקר – משחק חדש</button>
         <button className="alt" onClick={async () => { try { await createStoryGame(); location.hash = "#/story-host"; } catch (e) { setErr(e.message); } }}>📖 משחק הסיפור – משחק חדש</button>
+        <button className="alt" onClick={async () => { try { await createGuessGame("who"); location.hash = "#/guess-host"; } catch (e) { setErr(e.message); } }}>🕵️ מי אני? – משחק חדש</button>
+        <button className="alt" onClick={async () => { try { await createGuessGame("figure"); location.hash = "#/guess-host"; } catch (e) { setErr(e.message); } }}>🏛️ מי היה האיש? – משחק חדש</button>
         {err && <p className="err">{err}</p>}
       </div>
     </div>
@@ -254,6 +257,8 @@ function Player({ code }) {
 
 export default function App() {
   const h = useHash();
+  if (h.startsWith("#/guess-host")) return <GuessHost />;
+  if (h.startsWith("#/guess/")) return <GuessPlayer code={h.slice(8)} />;
   if (h.startsWith("#/story-host")) return <StoryHost />;
   if (h.startsWith("#/story/")) return <StoryPlayer code={h.slice(8)} />;
   if (h.startsWith("#/host")) return <Host />;
