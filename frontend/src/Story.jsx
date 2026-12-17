@@ -116,7 +116,7 @@ function StoryHostGame({ host }) {
 /* ---------- Player (phone) ---------- */
 export function StoryPlayer({ code }) {
   const key = `tl_story_sent_${code}`;
-  const [sent, setSent] = useState(!!localStorage.getItem(key));
+  const [sent, setSent] = useState(!!sessionStorage.getItem(key));
   const [s, err] = usePoll(code);
   const [name, setName] = useState("");
   const [text, setText] = useState("");
@@ -132,7 +132,7 @@ export function StoryPlayer({ code }) {
   const submit = async () => {
     try {
       await api(`/games/${code}/submit`, { name, text });
-      localStorage.setItem(key, "1");
+      sessionStorage.setItem(key, "1");
       setSent(true);
     } catch (e) { setMsg(e.message); }
   };

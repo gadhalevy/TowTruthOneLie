@@ -62,6 +62,22 @@ function useAutoGrow(value) {
   return ref;
 }
 
+/* Story picture; a colourful placeholder is shown when no picture was found (or it fails to load) */
+const EMOJIS = ["🎭", "🌟", "🚀", "🎲", "🦄", "🌈", "🎪", "🔮", "🎈", "🧩", "🎬", "🌍"];
+function StoryPic({ src, seed }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [src]);
+  if (src && !failed) return <img className="pic" src={src} alt="" onError={() => setFailed(true)} />;
+  let h = 0;
+  for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return (
+    <div className="pic pic-ph"
+      style={{ background: `linear-gradient(135deg, hsl(${h},70%,45%), hsl(${(h + 60) % 360},70%,35%))` }}>
+      {EMOJIS[h % EMOJIS.length]}
+    </div>
+  );
+}
+
 /* Search Hebrew Wikipedia and pick a title from the list */
 function WikiPicker({ value, onPick }) {
   const [q, setQ] = useState("");
@@ -157,7 +173,7 @@ function HostGame({ host }) {
         <>
           <p>{T.title} · סיפור {s.current + 1} מתוך {s.total}</p>
           <div className="card big">{st.text}</div>
-          {st.image && <img className="pic" src={st.image} alt="" />}
+          <StoryPic src={st.image} seed={st.text} />
           {s.phase === "playing" ? (
             <div className="row">
               <p className="big">{T.ask.split("?")[0]}? ניחושים: {s.voted_count}/{s.voters_needed}</p>
@@ -185,7 +201,7 @@ function HostGame({ host }) {
 /* ---------- Player (phone) ---------- */
 export function GuessPlayer({ code }) {
   const key = `tl_guess_${code}`;
-  const [pid, setPid] = useState(localStorage.getItem(key) || "");
+  const [pid, setPid] = useState(sessionStorage.getItem(key) || "");
   const [s, err] = usePoll(code, pid);
   const [name, setName] = useState("");
   const [text, setText] = useState("");
@@ -197,7 +213,7 @@ export function GuessPlayer({ code }) {
   const join = async () => {
     try {
       const r = await api(`/games/${code}/join`, { name, text, answer });
-      localStorage.setItem(key, r.player_id);
+      sessionStorage.setItem(key, r.player_id);
       setPid(r.player_id);
     } catch (e) { setMsg(e.message); }
   };

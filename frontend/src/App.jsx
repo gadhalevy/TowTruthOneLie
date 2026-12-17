@@ -175,7 +175,7 @@ function HostGame({ host }) {
 /* ---------- Player (phone) ---------- */
 function Player({ code }) {
   const key = `tl_player_${code}`;
-  const [pid, setPid] = useState(localStorage.getItem(key) || "");
+  const [pid, setPid] = useState(sessionStorage.getItem(key) || "");
   const [s, err] = useGame(code, pid);
   const [name, setName] = useState("");
   const [sts, setSts] = useState(["", "", ""]);
@@ -186,7 +186,7 @@ function Player({ code }) {
   const join = async () => {
     try {
       const r = await api(`/games/${code}/join`, { name, statements: sts, lie_index: lie });
-      localStorage.setItem(key, r.player_id);
+      sessionStorage.setItem(key, r.player_id);
       setPid(r.player_id);
     } catch (e) { setMsg(e.message); }
   };
